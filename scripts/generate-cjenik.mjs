@@ -1,8 +1,17 @@
 #!/usr/bin/env node
 /**
- * Generira cjenik proizvoda prema Odluci o objavi cjenika proizvoda i usluga
- * kao mjeri izravne kontrole cijena (NN 101/2026), uz sidrenu cijenu iz
- * Odluke o isticanju dodatne cijene (NN 101/2026).
+ * Generira cjenik robe prema Pravilniku o nacinu objave cjenika proizvoda
+ * (NN 132/2026-1584), uz baznu cijenu prema Pravilniku o isticanju bazne
+ * cijene proizvoda (NN 132/2026-1583). Na snazi od 17. 11. 2026.
+ *
+ * Stupci (cl. 3. Pravilnika, ovim redom): naziv_robe; sifra_robe; marka_robe;
+ * neto_kolicina; jedinica_mjere; maloprodajna_cijena; poseban_oblik_prodaje;
+ * cijena_za_jedinicu_mjere; barkod; ean_barkod; bazna_cijena.
+ *
+ * Kitovi (tag gtt-kit) imaju compare-at = zbroj redovnih cijena dijelova.
+ * To nije snizenje, pa je za njih poseban_oblik_prodaje uvijek NE.
+ * Bazna cijena: metafield varijante custom.bazna_cijena ima prednost,
+ * inace metafield proizvoda custom.sidrena_cijena.
  *
  * Izvor podataka: Shopify Admin GraphQL API.
  * Izlaz: public/cjenik.csv, public/cjenik.xml (uvijek najnovija verzija)
@@ -72,6 +81,7 @@ query Cjenik($cursor: String) {
       node {
         title
         vendor
+        tags
         sidrena: metafield(namespace: "custom", key: "sidrena_cijena") { value }
         variants(first: 100) {
           edges {
@@ -81,8 +91,7 @@ query Cjenik($cursor: String) {
               barcode
               price
               compareAtPrice
-              inventoryQuantity
-              availableForSale
+              bazna: metafield(namespace: "custom", key: "bazna_cijena") { value }
             }
           }
         }
@@ -112,25 +121,25 @@ async function dohvatiProizvode() {
   do {
     const data = await shopify(QUERY, { cursor });
     for (const { node: p } of data.products.edges) {
+      const jeKit = (p.tags || []).includes(CONFIG.tagKita);
       for (const { node: v } of p.variants.edges) {
         const naziv = v.title && v.title !== 'Default Title' ? `${p.title} - ${v.title}` : p.title;
         const cijena = Number(v.price);
         const usporedna = v.compareAtPrice ? Number(v.compareAtPrice) : null;
-        const akcija = usporedna !== null && usporedna > cijena;
+        const akcija = !jeKit && usporedna !== null && usporedna > cijena;
+        const baznaIzvor = v.bazna?.value ?? p.sidrena?.value ?? null;
+        const barkod = v.barcode || '';
+        const jeEan = /^\d{13}$/.test(barkod);
         redovi.push({
           naziv,
           sifra: v.sku || '',
           marka: p.vendor || CONFIG.zadanaMarka,
           jedinicaMjere: CONFIG.zadanaJedinicaMjere,
-          cijenaPoJedinici: cijena,
           maloprodajnaCijena: cijena,
           posebanOblikProdaje: akcija,
-          nazivPosebnogOblikaProdaje: akcija ? CONFIG.nazivPosebnogOblikaProdaje : '',
-          sidrenaCijena: p.sidrena?.value != null ? Number(p.sidrena.value) : null,
-          barkod: v.barcode || '',
-          dostupnost: v.inventoryQuantity > 0
-            ? CONFIG.oznakaNaZalihi
-            : (v.availableForSale ? CONFIG.oznakaPoNarudzbi : CONFIG.oznakaNedostupno),
+          barkod: jeEan ? '' : barkod,
+          eanBarkod: jeEan ? barkod : '',
+          baznaCijena: baznaIzvor != null && baznaIzvor !== '' ? Number(baznaIzvor) : null,
         });
       }
     }
@@ -144,17 +153,17 @@ async function dohvatiProizvode() {
 const novac = (n) => (n === null || n === undefined ? '' : n.toFixed(2).replace('.', ','));
 
 const STUPCI = [
-  'naziv_proizvoda',
-  'sifra_proizvoda',
-  'marka',
-  'neto_kolicina_jedinica_mjere',
-  'cijena_za_jedinicu_mjere',
+  'naziv_robe',
+  'sifra_robe',
+  'marka_robe',
+  'neto_kolicina',
+  'jedinica_mjere',
   'maloprodajna_cijena',
   'poseban_oblik_prodaje',
-  'naziv_posebnog_oblika_prodaje',
-  'sidrena_cijena',
+  'cijena_za_jedinicu_mjere',
   'barkod',
-  'dostupnost',
+  'ean_barkod',
+  'bazna_cijena',
 ];
 
 function csvPolje(v) {
@@ -162,6 +171,8 @@ function csvPolje(v) {
   return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+// neto_kolicina i cijena_za_jedinicu_mjere ostaju prazne: za alate nije
+// propisana cijena za jedinicu mjere (cl. 3. st. 4. Pravilnika).
 function uCsv(redovi) {
   const linije = [STUPCI.join(';')];
   for (const r of redovi) {
@@ -169,18 +180,18 @@ function uCsv(redovi) {
       r.naziv,
       r.sifra,
       r.marka,
+      '',
       r.jedinicaMjere,
-      novac(r.cijenaPoJedinici),
       novac(r.maloprodajnaCijena),
       r.posebanOblikProdaje ? 'DA' : 'NE',
-      r.nazivPosebnogOblikaProdaje,
-      novac(r.sidrenaCijena),
+      '',
       r.barkod,
-      r.dostupnost,
+      r.eanBarkod,
+      novac(r.baznaCijena),
     ].map(csvPolje).join(';'));
   }
   // BOM zbog ispravnog prikaza dijakritike u Excelu
-  return '﻿' + linije.join('\r\n') + '\r\n';
+  return '\ufeff' + linije.join('\r\n') + '\r\n';
 }
 
 const xmlEscape = (v) => String(v ?? '')
@@ -188,19 +199,19 @@ const xmlEscape = (v) => String(v ?? '')
   .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 function uXml(redovi, meta) {
-  const stavke = redovi.map((r) => `  <proizvod>
-    <naziv_proizvoda>${xmlEscape(r.naziv)}</naziv_proizvoda>
-    <sifra_proizvoda>${xmlEscape(r.sifra)}</sifra_proizvoda>
-    <marka>${xmlEscape(r.marka)}</marka>
-    <neto_kolicina_jedinica_mjere>${xmlEscape(r.jedinicaMjere)}</neto_kolicina_jedinica_mjere>
-    <cijena_za_jedinicu_mjere>${novac(r.cijenaPoJedinici)}</cijena_za_jedinicu_mjere>
+  const stavke = redovi.map((r) => `  <roba>
+    <naziv_robe>${xmlEscape(r.naziv)}</naziv_robe>
+    <sifra_robe>${xmlEscape(r.sifra)}</sifra_robe>
+    <marka_robe>${xmlEscape(r.marka)}</marka_robe>
+    <neto_kolicina></neto_kolicina>
+    <jedinica_mjere>${xmlEscape(r.jedinicaMjere)}</jedinica_mjere>
     <maloprodajna_cijena>${novac(r.maloprodajnaCijena)}</maloprodajna_cijena>
     <poseban_oblik_prodaje>${r.posebanOblikProdaje ? 'DA' : 'NE'}</poseban_oblik_prodaje>
-    <naziv_posebnog_oblika_prodaje>${xmlEscape(r.nazivPosebnogOblikaProdaje)}</naziv_posebnog_oblika_prodaje>
-    <sidrena_cijena>${novac(r.sidrenaCijena)}</sidrena_cijena>
+    <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod>${xmlEscape(r.barkod)}</barkod>
-    <dostupnost>${xmlEscape(r.dostupnost)}</dostupnost>
-  </proizvod>`).join('\n');
+    <ean_barkod>${xmlEscape(r.eanBarkod)}</ean_barkod>
+    <bazna_cijena>${novac(r.baznaCijena)}</bazna_cijena>
+  </roba>`).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <cjenik>
@@ -229,7 +240,8 @@ const slug = (s) => s
 
 function vremenskaOznaka(d) {
   const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+  // GGGGMMDD_SSMM (cl. 6. st. 3. Pravilnika)
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
 }
 
 function sljedeciBrojPohrane(putanjaStanja) {
@@ -247,10 +259,11 @@ function sljedeciBrojPohrane(putanjaStanja) {
  * nastali jutros, cisscenje se nikad ne bi okinulo, a popis bi pokazivao
  * pogresne datume. Naziv datoteke je jedini pouzdan izvor.
  */
-const VREMENSKI_UZORAK = /_(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})\.(?:csv|xml)$/;
+// Prihvaca stari (YYYYMMDD-HHmm) i novi (GGGGMMDD_SSMM) oblik naziva.
+const VREMENSKI_UZORAK = /_(\d{4})(\d{2})(\d{2})[-_](\d{2})(\d{2})\.(?:csv|xml)$/;
 
 function brojPohraneIzNaziva(ime) {
-  const m = ime.match(/_(\d+)_\d{8}-\d{4}\.(?:csv|xml)$/);
+  const m = ime.match(/_(\d+)_\d{8}[-_]\d{4}\.(?:csv|xml)$/);
   return m ? Number(m[1]) : 0;
 }
 
@@ -339,16 +352,17 @@ function zapisiPopisArhive(dir) {
 <body>
 <main>
   <h1>Arhiva cjenika</h1>
-  <p class="lead">Ranije objave, najmanje 30 dana unatrag. <a href="../">Natrag na aktualni cjenik</a></p>
+  <p class="lead">Ranije objave, najmanje 15 dana unatrag. <a href="../">Natrag na aktualni cjenik</a></p>
 
   <ul>
 ${stavke}
   </ul>
 
   <footer>
-    Naziv svake datoteke sadrzi oblik prodajnog objekta, adresu, oznaku objekta, redni broj pohrane
-    i vrijeme objave, prema tocki VI. Odluke (NN 101/2026). Prikazano vrijeme je vrijeme objave
-    ocitano iz naziva datoteke.
+    Naziv svake datoteke sadrzi OIB, prodajno mjesto, adresu i oznaku prodajnog mjesta, naznaku robe,
+    broj pohrane i vrijeme objave, prema cl. 6. Pravilnika o nacinu objave cjenika proizvoda
+    (NN 132/2026). Datoteke objavljene do 27. 11. 2026. imaju stariji oblik naziva (NN 101/2026).
+    Prikazano vrijeme je vrijeme objave ocitano iz naziva datoteke.
   </footer>
 </main>
 </body>
@@ -367,9 +381,11 @@ mkdirSync(arhivaDir, { recursive: true });
 
 const brojPohrane = sljedeciBrojPohrane(join(arhivaDir, 'stanje.json'));
 const osnova = [
+  CONFIG.trgovac.oib,
   slug(CONFIG.oblikProdajnogObjekta),
   slug(CONFIG.trgovac.adresa),
   slug(CONFIG.oznakaObjekta),
+  'roba',
   String(brojPohrane),
   vremenskaOznaka(sada),
 ].join('_');
@@ -389,12 +405,12 @@ writeFileSync(join(arhivaDir, `${osnova}.xml`), xml);
 ocistiArhivu(arhivaDir, CONFIG.danaArhive);
 const uArhivi = zapisiPopisArhive(arhivaDir);
 
-const bezSidrene = redovi.filter((r) => r.sidrenaCijena === null);
+const bezBazne = redovi.filter((r) => r.baznaCijena === null);
 const bezSifre = redovi.filter((r) => !r.sifra);
 const bezBarkoda = redovi.filter((r) => !r.barkod);
 
 console.log(`Cjenik objavljen: ${redovi.length} stavki, broj pohrane ${brojPohrane}, datoteka ${osnova}`);
 console.log(`Arhiva: ${uArhivi} datoteka.`);
-if (bezSidrene.length) console.warn(`UPOZORENJE: bez sidrene cijene (${bezSidrene.length}): ${bezSidrene.map((r) => r.naziv).join(', ')}`);
+if (bezBazne.length) console.warn(`UPOZORENJE: bez bazne cijene (${bezBazne.length}): ${bezBazne.map((r) => r.naziv).join(', ')}`);
 if (bezSifre.length) console.warn(`UPOZORENJE: bez sifre (${bezSifre.length}): ${bezSifre.map((r) => r.naziv).join(', ')}`);
 if (bezBarkoda.length) console.warn(`Napomena: bez barkoda (${bezBarkoda.length}).`);
