@@ -8,10 +8,7 @@
   "oblikProdajnogObjekta": "internetska trgovina",
   "oznakaObjekta": "greentools.tech",
   "zadanaMarka": "Green Tools TECH",
-  "zadanaJedinicaMjere": "1 kom",
-  "nazivPosebnogOblikaProdaje": "Sniženje",
-  "oznakaNaZalihi": "na zalihi",
-  "oznakaPoNarudzbi": "po narudžbi",
-  "oznakaNedostupno": "nedostupno",
-  "danaArhive": 45
+  "zadanaJedinicaMjere": "kom",
+  "danaArhive": 45,
+  "tagKita": "gtt-kit"
 }
