@@ -8,8 +8,8 @@
   <objava>
     <oblik_prodajnog_objekta>internetska trgovina</oblik_prodajnog_objekta>
     <oznaka_objekta>greentools.tech</oznaka_objekta>
-    <broj_pohrane>51</broj_pohrane>
-    <datum_vrijeme>2026-11-27T09:44:04.904Z</datum_vrijeme>
+    <broj_pohrane>52</broj_pohrane>
+    <datum_vrijeme>2026-11-30T09:56:59.749Z</datum_vrijeme>
   </objava>
   <proizvod>
     <naziv_proizvoda>Broadfork</naziv_proizvoda>
@@ -252,8 +252,8 @@
     <neto_kolicina_jedinica_mjere>1 kom</neto_kolicina_jedinica_mjere>
     <cijena_za_jedinicu_mjere>595,00</cijena_za_jedinicu_mjere>
     <maloprodajna_cijena>595,00</maloprodajna_cijena>
-    <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
-    <naziv_posebnog_oblika_prodaje></naziv_posebnog_oblika_prodaje>
+    <poseban_oblik_prodaje>DA</poseban_oblik_prodaje>
+    <naziv_posebnog_oblika_prodaje>Sniženje</naziv_posebnog_oblika_prodaje>
     <sidrena_cijena>660,00</sidrena_cijena>
     <barkod></barkod>
     <dostupnost>po narudžbi</dostupnost>
@@ -265,8 +265,8 @@
     <neto_kolicina_jedinica_mjere>1 kom</neto_kolicina_jedinica_mjere>
     <cijena_za_jedinicu_mjere>225,00</cijena_za_jedinicu_mjere>
     <maloprodajna_cijena>225,00</maloprodajna_cijena>
-    <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
-    <naziv_posebnog_oblika_prodaje></naziv_posebnog_oblika_prodaje>
+    <poseban_oblik_prodaje>DA</poseban_oblik_prodaje>
+    <naziv_posebnog_oblika_prodaje>Sniženje</naziv_posebnog_oblika_prodaje>
     <sidrena_cijena>250,00</sidrena_cijena>
     <barkod></barkod>
     <dostupnost>po narudžbi</dostupnost>
@@ -317,8 +317,8 @@
     <neto_kolicina_jedinica_mjere>1 kom</neto_kolicina_jedinica_mjere>
     <cijena_za_jedinicu_mjere>315,00</cijena_za_jedinicu_mjere>
     <maloprodajna_cijena>315,00</maloprodajna_cijena>
-    <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
-    <naziv_posebnog_oblika_prodaje></naziv_posebnog_oblika_prodaje>
+    <poseban_oblik_prodaje>DA</poseban_oblik_prodaje>
+    <naziv_posebnog_oblika_prodaje>Sniženje</naziv_posebnog_oblika_prodaje>
     <sidrena_cijena>350,00</sidrena_cijena>
     <barkod></barkod>
     <dostupnost>po narudžbi</dostupnost>
@@ -385,6 +385,32 @@
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <naziv_posebnog_oblika_prodaje></naziv_posebnog_oblika_prodaje>
     <sidrena_cijena>22,00</sidrena_cijena>
+    <barkod></barkod>
+    <dostupnost>po narudžbi</dostupnost>
+  </proizvod>
+  <proizvod>
+    <naziv_proizvoda>Stainless Steel Seed Tray Labels - 1 label</naziv_proizvoda>
+    <sifra_proizvoda>TM-1</sifra_proizvoda>
+    <marka>Green Tools TECH</marka>
+    <neto_kolicina_jedinica_mjere>1 kom</neto_kolicina_jedinica_mjere>
+    <cijena_za_jedinicu_mjere>2,20</cijena_za_jedinicu_mjere>
+    <maloprodajna_cijena>2,20</maloprodajna_cijena>
+    <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
+    <naziv_posebnog_oblika_prodaje></naziv_posebnog_oblika_prodaje>
+    <sidrena_cijena></sidrena_cijena>
+    <barkod></barkod>
+    <dostupnost>po narudžbi</dostupnost>
+  </proizvod>
+  <proizvod>
+    <naziv_proizvoda>Stainless Steel Seed Tray Labels - 10 labels</naziv_proizvoda>
+    <sifra_proizvoda>TM-10</sifra_proizvoda>
+    <marka>Green Tools TECH</marka>
+    <neto_kolicina_jedinica_mjere>1 kom</neto_kolicina_jedinica_mjere>
+    <cijena_za_jedinicu_mjere>17,95</cijena_za_jedinicu_mjere>
+    <maloprodajna_cijena>17,95</maloprodajna_cijena>
+    <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
+    <naziv_posebnog_oblika_prodaje></naziv_posebnog_oblika_prodaje>
+    <sidrena_cijena></sidrena_cijena>
     <barkod></barkod>
     <dostupnost>po narudžbi</dostupnost>
   </proizvod>
