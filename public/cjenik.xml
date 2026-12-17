@@ -8,8 +8,8 @@
   <objava>
     <oblik_prodajnog_objekta>internetska trgovina</oblik_prodajnog_objekta>
     <oznaka_objekta>greentools.tech</oznaka_objekta>
-    <broj_pohrane>65</broj_pohrane>
-    <datum_vrijeme>2026-12-15T23:47:51.258Z</datum_vrijeme>
+    <broj_pohrane>66</broj_pohrane>
+    <datum_vrijeme>2026-12-17T07:22:45.941Z</datum_vrijeme>
   </objava>
   <roba>
     <naziv_robe>Broadfork</naziv_robe>
@@ -160,7 +160,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>3780,00</maloprodajna_cijena>
+    <maloprodajna_cijena>3955,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
@@ -173,7 +173,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>4330,00</maloprodajna_cijena>
+    <maloprodajna_cijena>4505,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
@@ -186,7 +186,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>4880,00</maloprodajna_cijena>
+    <maloprodajna_cijena>5055,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
@@ -199,7 +199,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>5430,00</maloprodajna_cijena>
+    <maloprodajna_cijena>5605,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
@@ -212,7 +212,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>5980,00</maloprodajna_cijena>
+    <maloprodajna_cijena>6330,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
@@ -225,7 +225,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>6530,00</maloprodajna_cijena>
+    <maloprodajna_cijena>6880,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
