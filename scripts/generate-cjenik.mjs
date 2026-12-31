@@ -24,13 +24,18 @@
  *   SHOPIFY_STORE_DOMAIN   npr. xz1ihj-0i.myshopify.com
  *   SHOPIFY_CLIENT_ID      Client ID aplikacije iz Dev Dashboarda
  *   SHOPIFY_CLIENT_SECRET  Client secret iste aplikacije
+ * Neobavezno:
+ *   OBAVEZNO_OBJAVI=true   objavi i kad se nista nije promijenilo (rucno pokretanje)
+ *
+ * Skripta se pokrece svaki sat. Objavljuje samo ako danas jos nema objave
+ * ili ako se sadrzaj cjenika promijenio od zadnje objave.
  *
  * Od 1. 1. 2026. Shopify vise ne izdaje trajne tokene za custom aplikacije.
  * Skripta pri svakom pokretanju razmijeni ID i secret za pristupni token
  * koji vrijedi 24 sata (client credentials grant). Token nigdje ne zapisujemo.
  */
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, readdirSync, unlinkSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -379,6 +384,30 @@ const publicDir = join(ROOT, 'public');
 const arhivaDir = join(publicDir, 'arhiva');
 mkdirSync(arhivaDir, { recursive: true });
 
+const redovi = await dohvatiProizvode();
+if (redovi.length === 0) throw new Error('Shopify nije vratio nijedan aktivan proizvod - prekidam da ne objavim prazan cjenik.');
+const csv = uCsv(redovi);
+
+// Izlaz za workflow: treba li commitati i objaviti stranicu.
+function javiWorkflowu(objavljeno) {
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `objavljeno=${objavljeno}\n`);
+}
+
+const lokalniDan = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+function procitaj(putanja) {
+  try { return readFileSync(putanja, 'utf8'); } catch { return ''; }
+}
+const zadnjaObjava = procitaj(join(publicDir, 'cjenik.xml')).match(/<datum_vrijeme>([^<]+)<\/datum_vrijeme>/)?.[1];
+const objavljenoDanas = Boolean(zadnjaObjava) && lokalniDan(new Date(zadnjaObjava)) === lokalniDan(sada);
+// CSV ne sadrzi vrijeme ni broj pohrane, pa je usporedba tocna.
+const promijenjeno = procitaj(join(publicDir, 'cjenik.csv')) !== csv;
+
+if (objavljenoDanas && !promijenjeno && process.env.OBAVEZNO_OBJAVI !== 'true') {
+  console.log(`Bez promjena od zadnje objave (${zadnjaObjava}), ne objavljujem ponovno.`);
+  javiWorkflowu(false);
+  process.exit(0);
+}
+
 const brojPohrane = sljedeciBrojPohrane(join(arhivaDir, 'stanje.json'));
 const osnova = [
   CONFIG.trgovac.oib,
@@ -390,11 +419,7 @@ const osnova = [
   vremenskaOznaka(sada),
 ].join('_');
 
-const redovi = await dohvatiProizvode();
-if (redovi.length === 0) throw new Error('Shopify nije vratio nijedan aktivan proizvod - prekidam da ne objavim prazan cjenik.');
-
 const meta = { brojPohrane, iso: sada.toISOString() };
-const csv = uCsv(redovi);
 const xml = uXml(redovi, meta);
 
 writeFileSync(join(publicDir, 'cjenik.csv'), csv);
@@ -414,3 +439,4 @@ console.log(`Arhiva: ${uArhivi} datoteka.`);
 if (bezBazne.length) console.warn(`UPOZORENJE: bez bazne cijene (${bezBazne.length}): ${bezBazne.map((r) => r.naziv).join(', ')}`);
 if (bezSifre.length) console.warn(`UPOZORENJE: bez sifre (${bezSifre.length}): ${bezSifre.map((r) => r.naziv).join(', ')}`);
 if (bezBarkoda.length) console.warn(`Napomena: bez barkoda (${bezBarkoda.length}).`);
+javiWorkflowu(true);

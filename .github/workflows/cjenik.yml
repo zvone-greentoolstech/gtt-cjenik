@@ -1,13 +1,13 @@
 name: Objava cjenika
 
-# Odluka NN 101/2026 traži objavu svakog radnog dana najkasnije do 8:00.
-# Cron je u UTC-u. GitHubov schedule je best-effort i zna kasniti satima,
-# pa su termini rani i u tri navrata; zaštita ispod sprječava dvostruku objavu.
+# Pravilnik o načinu objave cjenika proizvoda (NN 132/2026) traži da promjena
+# bude objavljena do 11:00 na dan izmjene.
+# GitHubov schedule kasni satima, a pojedini termin može i preskočiti. Zato se
+# provjerava svaki sat, a skripta objavljuje samo ako danas još nema objave ili
+# se cjenik promijenio. Ručno pokretanje (Run workflow) uvijek objavi.
 on:
   schedule:
-    - cron: '17 1 * * 1-5'   # 02:17 CET / 03:17 CEST
-    - cron: '43 3 * * 1-5'   # 04:43 CET / 05:43 CEST
-    - cron: '23 5 * * 1-5'   # 06:23 CET / 07:23 CEST
+    - cron: '37 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,40 +21,34 @@ concurrency:
 
 env:
   # Runner je u UTC-u. Bez ovoga bi vrijeme u nazivu arhivirane datoteke
-  # bilo UTC, a Odluka traži stvarno vrijeme objave.
+  # bilo UTC, a Pravilnik traži stvarno vrijeme objave.
   TZ: Europe/Zagreb
 
 jobs:
   pripremi:
     runs-on: ubuntu-latest
+    outputs:
+      objavljeno: ${{ steps.generiraj.outputs.objavljeno }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # uvijek zadnje stanje, i kad je pokretanje čekalo u redu
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Je li već objavljeno danas?
-        id: provjera
-        run: |
-          OBJAVA=$(grep -oP '(?<=<datum_vrijeme>).*(?=</datum_vrijeme>)' public/cjenik.xml || true)
-          if [ -n "$OBJAVA" ] && [ "$(date -d "$OBJAVA" +%F)" = "$(date +%F)" ]; then
-            echo "Već objavljeno danas ($OBJAVA), preskačem generiranje."
-            echo "preskoci=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "preskoci=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Generiraj cjenik
-        if: steps.provjera.outputs.preskoci != 'true' || github.event_name == 'workflow_dispatch'
+      - name: Generiraj cjenik ako treba
+        id: generiraj
         env:
           SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
           SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
           SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+          OBAVEZNO_OBJAVI: ${{ github.event_name == 'workflow_dispatch' }}
         run: node scripts/generate-cjenik.mjs
 
       - name: Commitaj objavu
-        if: steps.provjera.outputs.preskoci != 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.generiraj.outputs.objavljeno == 'true'
         run: |
           git config user.name  "cjenik-bot"
           git config user.email "cjenik-bot@users.noreply.github.com"
@@ -67,12 +61,14 @@ jobs:
           fi
 
       - name: Spremi za objavu
+        if: steps.generiraj.outputs.objavljeno == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
 
   objavi:
     needs: pripremi
+    if: needs.pripremi.outputs.objavljeno == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

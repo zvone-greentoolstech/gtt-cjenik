@@ -1,6 +1,6 @@
 # Cjenik — Green Tools TECH
 
-Dnevna objava cjenika proizvoda prema **Odluci o objavi cjenika proizvoda i usluga kao mjeri izravne kontrole cijena** i **Odluci o isticanju dodatne cijene** (obje NN 101/2026, primjena od 1. 10. 2026.).
+Objava cjenika proizvoda prema **Pravilniku o načinu objave cjenika proizvoda** (NN 132/2026-1584) i **Pravilniku o isticanju bazne cijene proizvoda** (NN 132/2026-1583), oba na snazi od 17. 11. 2026. Odluke iz NN 101/2026 više ne vrijede.
 
 Skripta povuče aktivne proizvode iz Shopifyja, zapiše `cjenik.csv` i `cjenik.xml` u `public/`, arhivira imenovanu kopiju i commita promjenu. Isti workflow onda objavi `public/` na GitHub Pages.
 
@@ -62,9 +62,11 @@ Actions → *Objava cjenika* → Run workflow. Provjeri da se datoteke pojave i 
 
 ## Raspored
 
-Cron je postavljen na `30 4 * * 1-5` (UTC), što je 6:30 ljeti i 5:30 zimi po hrvatskom vremenu. Rok iz Odluke je 8:00, pa ima najmanje sat i pol zalihe — GitHubov raspoređivač zna kasniti i po pola sata.
+Propisani rok je **11:00 na dan izmjene** (čl. 3. st. 5. Pravilnika, NN 132/2026); dnevna objava više nije propisana. Interni cilj GTT-a je **8:00 svaki dan**.
 
-Vikendom se ne izvodi jer Odluka traži objavu svakog **radnog** dana. Ako želiš i vikende, promijeni u `30 4 * * *`.
+- **Svaki sat** (`37 * * * *`, UTC) GitHub pokrene provjeru. Skripta objavljuje samo ako danas još nema objave ili ako se cjenik promijenio od zadnje objave.
+- GitHubov raspored je *best effort*: krajem 2026. pokretanja su kasnila 7–8 sati. Zato jutarnja zakazana provjera izvan GitHuba po potrebi ručno pokrene workflow.
+- **Run workflow** (Actions → *Objava cjenika*) uvijek objavi, i kad promjene nema. Koristi ga ako promijeniš cijenu ujutro i želiš je odmah u cjeniku.
 
 ## Arhiva
 
