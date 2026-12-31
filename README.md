@@ -62,9 +62,9 @@ Actions → *Objava cjenika* → Run workflow. Provjeri da se datoteke pojave i 
 
 ## Raspored
 
-Propisani rok je **11:00 na dan izmjene** (čl. 3. st. 5. Pravilnika, NN 132/2026); dnevna objava više nije propisana. Interni cilj GTT-a je **8:00 svaki dan**.
+Propisani rok je **11:00 na dan izmjene** (čl. 3. st. 5. Pravilnika, NN 132/2026); dnevna objava više nije propisana.
 
-- **Svaki sat** (`37 * * * *`, UTC) GitHub pokrene provjeru. Skripta objavljuje samo ako danas još nema objave ili ako se cjenik promijenio od zadnje objave.
+- **Svaki sat** (`37 * * * *`, UTC) GitHub pokrene provjeru. Skripta objavljuje nakon svake promjene cjenika i jednom dnevno bez promjene (to nije obveza, ali GitHub gasi raspored u javnom repozitoriju bez aktivnosti 60 dana).
 - GitHubov raspored je *best effort*: krajem 2026. pokretanja su kasnila 7–8 sati. Zato jutarnja zakazana provjera izvan GitHuba po potrebi ručno pokrene workflow.
 - **Run workflow** (Actions → *Objava cjenika*) uvijek objavi, i kad promjene nema. Koristi ga ako promijeniš cijenu ujutro i želiš je odmah u cjeniku.
 
