@@ -1,5 +1,5 @@
 ﻿naziv_robe;sifra_robe;marka_robe;neto_kolicina;jedinica_mjere;maloprodajna_cijena;poseban_oblik_prodaje;cijena_za_jedinicu_mjere;barkod;ean_barkod;bazna_cijena
-Broadfork;BF;Green Tools TECH;;kom;150,00;DA;;;;175,00
+Broadfork;BF;Green Tools TECH;;kom;175,00;NE;;;;175,00
 Crimper Attachment for Multi Dibbler;CMD;Green Tools TECH;;kom;30,00;NE;;;;30,00
 Dibbles for Rolling Dibbler–Crimper (Pack of 10);RD-DIB;Green Tools TECH;;kom;45,00;NE;;;;45,00
 Double Wheel Hoe Upgrade Kit;WHX2;Green Tools TECH;;kom;125,00;NE;;;;125,00
@@ -17,12 +17,12 @@ Hoop Coop — Mobile House for Pastured Poultry - 12 m;HOOP-12;Green Tools TECH;
 Hoop Coop — Mobile House for Pastured Poultry - 14 m;HOOP-14;Green Tools TECH;;kom;6330,00;NE;;;;5980,00
 Hoop Coop — Mobile House for Pastured Poultry - 16 m;HOOP-16;Green Tools TECH;;kom;6880,00;NE;;;;6530,00
 Leek Dibbles (237 mm) for Multi Dibbler;MD-L;Green Tools TECH;;kom;45,00;NE;;;;45,00
-Market Garden Pro Kit 1;PKIT1;Green Tools TECH;;kom;595,00;NE;;;;660,00
-Market Garden Starter Kit 1;SKIT1;Green Tools TECH;;kom;225,00;NE;;;;250,00
+Market Garden Pro Kit 1;PKIT1;Green Tools TECH;;kom;660,00;NE;;;;660,00
+Market Garden Starter Kit 1;SKIT1;Green Tools TECH;;kom;250,00;NE;;;;250,00
 Market Garden Starter Kit 2;SKIT2;Green Tools TECH;;kom;165,00;NE;;;;185,00
 Minifork;MIN;Green Tools TECH;;kom;110,00;NE;;;;110,00
 Multi Dibbler;MD;Green Tools TECH;;kom;165,00;NE;;;;165,00
-No-Dig Garden Starter Kit: Broadfork + Roto Hoe;KIT-ND;Green Tools TECH;;kom;315,00;NE;;;;350,00
+No-Dig Garden Starter Kit: Broadfork + Roto Hoe;KIT-ND;Green Tools TECH;;kom;350,00;NE;;;;350,00
 Rollaway Nest Box System for Eggmobiles;NBS;Green Tools TECH;;kom;962,50;NE;;;;850,00
 Rolling Dibbler - Crimper;RD;Green Tools TECH;;kom;440,00;NE;;;;440,00
 Roto Hoe;RH;Green Tools TECH;;kom;175,00;NE;;;;175,00

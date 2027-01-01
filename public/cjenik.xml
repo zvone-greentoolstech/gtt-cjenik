@@ -8,8 +8,8 @@
   <objava>
     <oblik_prodajnog_objekta>internetska trgovina</oblik_prodajnog_objekta>
     <oznaka_objekta>greentools.tech</oznaka_objekta>
-    <broj_pohrane>77</broj_pohrane>
-    <datum_vrijeme>2026-12-31T15:42:03.228Z</datum_vrijeme>
+    <broj_pohrane>78</broj_pohrane>
+    <datum_vrijeme>2027-01-01T03:08:53.977Z</datum_vrijeme>
   </objava>
   <roba>
     <naziv_robe>Broadfork</naziv_robe>
@@ -17,8 +17,8 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>150,00</maloprodajna_cijena>
-    <poseban_oblik_prodaje>DA</poseban_oblik_prodaje>
+    <maloprodajna_cijena>175,00</maloprodajna_cijena>
+    <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
     <ean_barkod></ean_barkod>
@@ -251,7 +251,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>595,00</maloprodajna_cijena>
+    <maloprodajna_cijena>660,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
@@ -264,7 +264,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>225,00</maloprodajna_cijena>
+    <maloprodajna_cijena>250,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
@@ -316,7 +316,7 @@
     <marka_robe>Green Tools TECH</marka_robe>
     <neto_kolicina></neto_kolicina>
     <jedinica_mjere>kom</jedinica_mjere>
-    <maloprodajna_cijena>315,00</maloprodajna_cijena>
+    <maloprodajna_cijena>350,00</maloprodajna_cijena>
     <poseban_oblik_prodaje>NE</poseban_oblik_prodaje>
     <cijena_za_jedinicu_mjere></cijena_za_jedinicu_mjere>
     <barkod></barkod>
